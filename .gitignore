@@ -1,0 +1,6 @@
+# A korábbi nyomtatható beosztás nem része az alkalmazásnak
+ujszovetseg-30-napos-beosztas.*
+
+# Olvasási mentések és helyi beállítások ne kerüljenek a nyilvános tárolóba
+ujszovetseg-mentes-*.json
+.claude/

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Újszövetség 30×</title>
+<meta name="description" content="Olvasáskövető John MacArthur újszövetségi olvasási módszeréhez.">
+<meta name="theme-color" content="#f2f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10181f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f2f5f7; --surface: #ffffff; --text: #15222c; --muted: #536470;
+  --line: #cfd8de; --accent: #17597f; --on-accent: #ffffff; --soft: #dfeaf1; --danger: #a3262a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10181f; --surface: #19242d; --text: #e6edf2; --muted: #9db0bd;
+    --line: #34444f; --accent: #7fbde2; --on-accent: #0c1a24; --soft: #223542; --danger: #ff9c98;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+main { max-width: 40rem; margin: 0 auto; padding: calc(1.25rem + env(safe-area-inset-top)) 1rem 1rem; }
+h1 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 1rem; }
+h2 { font-size: 1.125rem; line-height: 1.3; margin: 2rem 0 .5rem; }
+p { margin: 0 0 .75rem; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+button, .filebtn {
+  font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: .625rem 1rem; min-height: 2.75rem; cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.big { width: 100%; min-height: 3.5rem; font-size: 1.125rem; }
+button.danger { color: var(--danger); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.passage { font-size: 2.25rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.days { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 1rem 0; }
+.day {
+  aspect-ratio: 1; min-height: 0; min-width: 0; padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--muted);
+  font-size: .8125rem; font-variant-numeric: tabular-nums;
+}
+.day.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.day.next { border: 2px solid var(--accent); color: var(--text); font-weight: 700; }
+.day:disabled { cursor: default; opacity: 1; }
+.status { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: .25rem .25rem .25rem 1rem; background: var(--soft); border-radius: 8px; }
+.status strong { font-weight: 600; }
+.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: .5rem 0; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.note { display: grid; grid-template-columns: 2.25rem 1fr; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.note span { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note input {
+  font: inherit; width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .75rem;
+  color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+}
+h3 { font-size: 1rem; margin: 1rem 0 .5rem; }
+details { border-bottom: 1px solid var(--line); }
+summary { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .5rem 0; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .25rem .25rem 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details[open] > summary::after { transform: rotate(225deg); margin-bottom: -.25rem; }
+summary .n { width: 1.5rem; flex: none; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+summary .name { flex: 1; min-width: 0; }
+summary .count { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+details.current .name { font-weight: 700; }
+details.full .count { color: var(--accent); font-weight: 600; }
+.body { padding: 0 0 1rem; }
+.banner { background: var(--soft); border-radius: 8px; padding: .875rem 1rem; margin-bottom: 1.25rem; }
+.banner p { margin-bottom: .5rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.filebtn { display: inline-block; }
+.filebtn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+nav { position: fixed; inset: auto 0 0; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 2; }
+nav div { max-width: 40rem; margin: 0 auto; display: grid; grid-template-columns: .7fr 1.1fr 1.4fr 1fr; }
+nav a { display: grid; place-items: center; min-height: 3.5rem; color: var(--muted); text-decoration: none; font-size: .875rem; border-top: 3px solid transparent; }
+nav a[aria-current] { color: var(--accent); border-top-color: var(--accent); font-weight: 600; }
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  width: max-content; max-width: calc(100% - 2rem); background: var(--text); color: var(--bg);
+  border-radius: 8px; padding: .375rem .375rem .375rem 1rem; display: flex; align-items: center; gap: .75rem; z-index: 3; min-height: 3rem;
+}
+#toast[hidden] { display: none; }
+#toast button { background: transparent; border: 0; color: inherit; font-weight: 700; text-decoration: underline; }
+</style>
+</head>
+<body>
+<main id="main" tabindex="-1" style="outline:none"></main>
+<div id="toast" role="status" hidden></div>
+<nav aria-label="Fő menü"><div>
+  <a href="#ma">Ma</a><a href="#szakaszok">Szakaszok</a><a href="#osszefoglalok">Összefoglalók</a><a href="#mentes">Mentés</a>
+</div></nav>
+<script>
+"use strict";
+const DAYS = 30, KEY = "ujszovetseg30";
+
+// Könyvek kánoni sorrendben: azonosító, név, fejezetszám
+const BOOKS = [
+  ["mt","Máté",28],["mk","Márk",16],["lk","Lukács",24],["jn","János",21],["acs","ApCsel",28],["rom","Róma",16],
+  ["1kor","1Korinthus",16],["2kor","2Korinthus",13],["gal","Galata",6],["ef","Efezus",6],["fil","Filippi",4],
+  ["kol","Kolossé",4],["1th","1Thesszalonika",5],["2th","2Thesszalonika",3],["1tim","1Timóteus",6],["2tim","2Timóteus",4],
+  ["tit","Titusz",3],["flm","Filemon",1],["zsid","Zsidók",13],["jak","Jakab",5],["1pt","1Péter",5],["2pt","2Péter",3],
+  ["1jn","1János",5],["2jn","2János",1],["3jn","3János",1],["jud","Júdás",1],["jel","Jelenések",22]
+];
+const BOOK = Object.fromEntries(BOOKS.map(([id, name, ch]) => [id, { name, ch }]));
+
+// A 37 szakasz Reagan Rose beosztása szerint. "könyv" = teljes könyv, "könyv:1-7" = fejezetek
+const PLAN = ("1jn|jn:1-7|jn:8-14|jn:15-21|fil|mt:1-7|mt:8-14|mt:15-21|mt:22-28|ef|lk:1-8|lk:9-17|lk:18-24|gal,flm|" +
+  "acs:1-7|acs:8-14|acs:15-21|acs:22-28|kol,jud|mk:1-8|mk:9-16|1tim,2tim|rom:1-8|rom:9-16|1pt,2pt|1kor:1-8|1kor:9-16|" +
+  "1th,2th|2kor:1-7|2kor:8-13|jak|zsid:1-7|zsid:8-13|tit,2jn,3jn|jel:1-8|jel:9-15|jel:16-22").split("|").map(s =>
+  s.split(",").map(p => {
+    const [book, range] = p.split(":");
+    const [from, to] = range ? range.split("-").map(Number) : [1, BOOK[book].ch];
+    return { book, from, to, whole: !range };
+  }));
+const TOTAL = PLAN.length * DAYS;
+const label = i => PLAN[i].map(p => BOOK[p.book].name + (p.whole ? "" : ` ${p.from}–${p.to}`)).join(", ");
+
+/* ---- Dátumok (helyi idő szerint) ---- */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = () => iso(new Date());
+const plusDays = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); };
+const longDate = d => d.toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric" });
+const parseIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+
+/* ---- Adatok ---- */
+const empty = () => ({ version: 1, reads: PLAN.map(() => []), notes: {}, backup: null });
+
+// Csak az ismert, szabályos adatokat veszi át; hibás szerkezetnél kivételt dob.
+function clean(raw) {
+  if (!raw || raw.version !== 1 || !Array.isArray(raw.reads) || raw.reads.length !== PLAN.length) throw new Error("format");
+  const isDate = d => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d);
+  const out = empty();
+  out.reads = raw.reads.map(r => {
+    if (!Array.isArray(r) || r.length > DAYS) throw new Error("format");
+    return r.map(d => isDate(d) ? d : null);
+  });
+  for (const [id, , ch] of BOOKS) for (let c = 1; c <= ch; c++) {
+    const v = raw.notes && raw.notes[`${id}-${c}`];
+    if (typeof v === "string" && v.trim()) out.notes[`${id}-${c}`] = v.slice(0, 120);
+  }
+  if (raw.backup && isDate(raw.backup.date) && Number.isInteger(raw.backup.total)) out.backup = { date: raw.backup.date, total: raw.backup.total };
+  return out;
+}
+function load() {
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch { return empty(); }
+  if (!text) return empty();
+  try { return clean(JSON.parse(text)); }
+  catch {
+    try { localStorage.setItem(KEY + "-serult", text); } catch {}
+    setTimeout(() => toast("A tárolt adatok sérültek. Tölts vissza egy mentést a Mentés lapon."), 0);
+    return empty();
+  }
+}
+let state = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+  catch { toast("Nem sikerült menteni. A böngésző nem engedi a tárolást, vagy betelt a tárhely."); return false; }
+}
+
+const totalReads = () => state.reads.reduce((s, r) => s + r.length, 0);
+const currentIdx = () => state.reads.findIndex(r => r.length < DAYS);
+const readTodayIdx = () => { const t = today(); return state.reads.findIndex(r => r[r.length - 1] === t); };
+const backupDue = () => { const since = totalReads() - (state.backup ? state.backup.total : 0); return since >= (state.backup ? 30 : 7); };
+
+/* ---- Segédek ---- */
+const main = document.getElementById("main"), toastBox = document.getElementById("toast");
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in n ? n[k] = v : n.setAttribute(k, v);
+  n.append(...kids.filter(k => k != null));
+  return n;
+}
+let toastTimer;
+function toast(text, undo) {
+  clearTimeout(toastTimer);
+  toastBox.replaceChildren(el("span", { textContent: text }));
+  toastBox.append(undo
+    ? el("button", { type: "button", textContent: "Visszavonás", onclick: () => { toastBox.hidden = true; undo(); } })
+    : el("button", { type: "button", textContent: "Rendben", onclick: () => { toastBox.hidden = true; } }));
+  toastBox.hidden = false;
+  toastTimer = setTimeout(() => { toastBox.hidden = true; }, 8000);
+}
+function changeReads(fn, text) {
+  const before = JSON.stringify(state.reads);
+  fn();
+  save(); render();
+  if (text) toast(text, () => { state.reads = JSON.parse(before); save(); render(); });
+}
+function noteInput(book, c) {
+  const key = `${book}-${c}`, name = BOOK[book].name;
+  return el("label", { className: "note" },
+    el("span", { textContent: `${c}.` }),
+    el("input", {
+      type: "text", value: state.notes[key] || "", maxLength: 120, autocomplete: "off", enterKeyHint: "next",
+      "aria-label": `${name} ${c}. fejezet összefoglalója`,
+      oninput: e => { const v = e.target.value; if (v.trim()) state.notes[key] = v; else delete state.notes[key]; save(); }
+    }));
+}
+function daysGrid(i, editable) {
+  const n = state.reads[i].length;
+  const grid = el("div", { className: "days", role: "group", "aria-label": `${label(i)}: ${n} nap kész a 30-ból` });
+  for (let d = 1; d <= DAYS; d++) {
+    const done = d <= n, date = state.reads[i][d - 1];
+    const cls = "day" + (done ? " done" : d === n + 1 ? " next" : "");
+    if (!editable) { grid.append(el("span", { className: cls, textContent: d, "aria-hidden": "true" })); continue; }
+    grid.append(el("button", {
+      type: "button", className: cls, textContent: d, disabled: done && d !== n, id: `d-${i}-${d}`,
+      title: date ? longDate(parseIso(date)) : "",
+      "aria-label": `${d}. nap, ${done ? "kész" : "üres"}`,
+      onclick: () => {
+        const id = `d-${i}-${d}`;
+        if (done) changeReads(() => state.reads[i].pop(), `${d}. nap törölve.`);
+        else changeReads(() => {
+          const r = state.reads[i];
+          const asToday = d === n + 1 && i === currentIdx() && readTodayIdx() < 0;
+          while (r.length < d) r.push(asToday ? today() : null);
+        }, d === n + 1 ? `${d}. nap kipipálva.` : `Kipipálva a ${d}. napig.`);
+        document.getElementById(id)?.focus({ preventScroll: true });
+      }
+    }));
+  }
+  return grid;
+}
+
+/* ---- Nézetek ---- */
+function viewToday() {
+  const out = [], done = totalReads(), tIdx = readTodayIdx(), cur = currentIdx();
+  if (backupDue()) out.push(el("div", { className: "banner" },
+    el("p", { textContent: state.backup ? "30 olvasás óta nem készült mentés." : "Még nem készült mentés a haladásodról." }),
+    el("button", { type: "button", textContent: "Mentés letöltése", onclick: exportData })));
+  if (tIdx < 0 && cur < 0) {
+    out.push(el("h1", { textContent: "Végigolvastad" }),
+      el("p", { textContent: "Mind a 37 szakasz kész: harmincszor olvastad el az Újszövetséget." }));
+    return out;
+  }
+  const i = tIdx >= 0 ? tIdx : cur, n = state.reads[i].length;
+  out.push(
+    el("p", { className: "muted", style: "margin:0", textContent: `${i + 1}. szakasz a 37-ből` }),
+    el("h1", { className: "passage", textContent: label(i) }),
+    el("p", { textContent: tIdx >= 0 ? `${n}. nap a 30-ból kész` : `${n + 1}. nap a 30-ból` }),
+    daysGrid(i, false));
+  if (tIdx >= 0) {
+    out.push(el("div", { className: "status" }, el("strong", { textContent: "Ma már elolvastad" }),
+      el("button", { type: "button", textContent: "Visszavonás", onclick: () => changeReads(() => state.reads[i].pop()) })));
+    if (n === DAYS && cur >= 0) out.push(el("p", { style: "margin-top:.75rem", textContent: `Ez a szakasz elkészült. Holnap: ${label(cur)}.` }));
+  } else {
+    out.push(el("button", { type: "button", className: "primary big", textContent: "Ma elolvastam", onclick: () => changeReads(() => state.reads[i].push(today())) }));
+  }
+
+  out.push(el("h2", { textContent: "Fejezetek egy-két szóban" }));
+  for (const p of PLAN[i]) {
+    if (PLAN[i].length > 1) out.push(el("h3", { textContent: BOOK[p.book].name }));
+    for (let c = p.from; c <= p.to; c++) out.push(noteInput(p.book, c));
+  }
+
+  const left = TOTAL - done, pct = done / TOTAL * 100;
+  out.push(el("h2", { textContent: "A teljes terv" }),
+    el("div", { className: "bar", "aria-hidden": "true" }, el("i", { style: `width:${pct}%` })),
+    el("p", { textContent: `${done} nap az ${TOTAL}-ből (${pct.toLocaleString("hu-HU", { maximumFractionDigits: 1 })}%)` }));
+  if (left) out.push(el("p", { className: "muted", textContent: `Ha mostantól minden nap olvasol, ekkor végzel: ${longDate(plusDays(tIdx >= 0 ? left : left - 1))}` }));
+  return out;
+}
+
+let openSection = null;
+function viewSections() {
+  const cur = currentIdx();
+  if (openSection === null) openSection = cur;
+  return [
+    el("h1", { textContent: "Szakaszok" }),
+    el("p", { className: "muted", textContent: "Itt javíthatsz is: egy üres négyzet addig a napig pipál, az utolsó kész négyzet törölhető." }),
+    ...PLAN.map((_, i) => {
+      const n = state.reads[i].length;
+      const d = el("details", { className: (i === cur ? "current" : "") + (n === DAYS ? " full" : ""), open: i === openSection },
+        el("summary", {}, el("span", { className: "n", textContent: `${i + 1}.` }), el("span", { className: "name", textContent: label(i) }),
+          el("span", { className: "count", textContent: n === DAYS ? "Kész" : `${n}/30` })),
+        el("div", { className: "body" }, daysGrid(i, true)));
+      d.addEventListener("toggle", () => { if (d.open) openSection = i; else if (openSection === i) openSection = -1; });
+      return d;
+    })
+  ];
+}
+
+const openBooks = new Set();
+function viewNotes() {
+  const cur = currentIdx();
+  if (!openBooks.size && cur >= 0) openBooks.add(PLAN[cur][0].book);
+  return [
+    el("h1", { textContent: "Összefoglalók" }),
+    ...BOOKS.map(([id, name, ch]) => {
+      const count = el("span", { className: "count" });
+      const upd = () => { let k = 0; for (let c = 1; c <= ch; c++) if (state.notes[`${id}-${c}`]) k++; count.textContent = `${k}/${ch}`; };
+      upd();
+      const body = el("div", { className: "body", oninput: upd });
+      for (let c = 1; c <= ch; c++) body.append(noteInput(id, c));
+      const d = el("details", { open: openBooks.has(id) }, el("summary", {}, el("span", { className: "name", textContent: name }), count), body);
+      d.addEventListener("toggle", () => d.open ? openBooks.add(id) : openBooks.delete(id));
+      return d;
+    })
+  ];
+}
+
+async function exportData() {
+  const mark = { date: today(), total: totalReads() };
+  const text = JSON.stringify({ ...state, backup: mark }, null, 2);
+  const name = `ujszovetseg-mentes-${today()}.json`;
+  const file = new File([text], name, { type: "application/json" });
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); }
+    catch (e) { if (e.name === "AbortError") return; download(file, name); }
+  } else download(file, name);
+  state.backup = mark;
+  save(); render();
+  toast("A mentési fájl elkészült.");
+}
+function download(file, name) {
+  const url = URL.createObjectURL(file), a = el("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function importData(e) {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let next;
+  try { next = clean(JSON.parse(await file.text())); }
+  catch { toast("Ez nem érvényes mentési fájl. A mostani adataid nem változtak."); return; }
+  const n = next.reads.reduce((s, r) => s + r.length, 0);
+  if (!confirm(`A mentésben ${n} olvasott nap és ${Object.keys(next.notes).length} összefoglaló van.\n\nEz felülírja a mostani adatokat (${totalReads()} nap, ${Object.keys(state.notes).length} összefoglaló). Folytatod?`)) return;
+  const before = state;
+  state = next; openSection = null;
+  if (!save()) { state = before; return; }
+  render();
+  toast("A mentés visszatöltve.", () => { state = before; openSection = null; save(); render(); });
+}
+function viewBackup() {
+  return [
+    el("h1", { textContent: "Mentés" }),
+    el("p", { textContent: "A haladásod és az összefoglalóid csak ebben a böngészőben vannak. A böngészőadatok törlése ezeket is törli, ezért időnként ments fájlba." }),
+    el("p", { className: "muted", textContent: state.backup ? `Utolsó mentés: ${longDate(parseIso(state.backup.date))}` : "Még nem készült mentés." }),
+    el("div", { className: "row" },
+      el("button", { type: "button", className: "primary", textContent: "Mentés letöltése", onclick: exportData }),
+      el("label", { className: "filebtn" }, "Mentés visszatöltése", el("input", { type: "file", accept: ".json,application/json", onchange: importData }))),
+    el("p", { className: "muted small", textContent: "Másik eszközre is így viheted át: itt letöltöd, ott visszatöltöd." }),
+    el("h2", { textContent: "Újrakezdés" }),
+    el("button", { type: "button", className: "danger", textContent: "Minden adat törlése", onclick: () => {
+      if (!confirm("Törlöd az összes pipát és összefoglalót?")) return;
+      const before = state;
+      state = empty(); openSection = null; save(); render();
+      toast("Minden adat törölve.", () => { state = before; save(); render(); });
+    } }),
+    el("h2", { textContent: "A tervről" }),
+    el("p", { textContent: "John MacArthur módszere: ugyanazt a szakaszt 30 napon át minden nap elolvasod, és minden fejezetet egy-két szóban összefoglalsz. Ha kimarad egy nap, a következő üres négyzettel folytatod." }),
+    el("p", { className: "small" }, "A 37 szakasz beosztása: Reagan Rose, ", el("a", { href: "https://redeemingproductivity.com/macarthur-bible-reading-plan/", target: "_blank", rel: "noopener", textContent: "Redeeming Productivity", style: "color:var(--accent)" }), ".")
+  ];
+}
+
+const VIEWS = { ma: viewToday, szakaszok: viewSections, osszefoglalok: viewNotes, mentes: viewBackup };
+let shownDay;
+const route = () => VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "ma";
+function render() {
+  shownDay = today();
+  main.replaceChildren(...VIEWS[route()]());
+  for (const a of document.querySelectorAll("nav a"))
+    a.getAttribute("href") === "#" + route() ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+}
+addEventListener("hashchange", () => { render(); scrollTo(0, 0); main.focus({ preventScroll: true }); });
+addEventListener("storage", e => { if (e.key === KEY) { state = load(); render(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && shownDay !== today()) render(); });
+render();
+
+navigator.storage?.persist?.().catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
